@@ -1,12 +1,436 @@
-﻿<Window x:Class="Tetris.App.MainWindow"
+<Window x:Class="Tetris.App.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
-        xmlns:local="clr-namespace:Tetris.App"
+        xmlns:controls="clr-namespace:Tetris.App.Controls"
         mc:Ignorable="d"
-        Title="MainWindow" Height="450" Width="800">
-    <Grid>
+        Title="TETRIS · 12 × 16"
+        Width="1320" Height="900"
+        MinWidth="940" MinHeight="620"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource WindowBackgroundBrush}"
+        FontFamily="Microsoft YaHei UI"
+        FontSize="13"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        TextOptions.TextFormattingMode="Display"
+        UseLayoutRounding="True"
+        SnapsToDevicePixels="True"
+        Focusable="True"
+        PreviewKeyDown="Window_PreviewKeyDown"
+        Loaded="Window_Loaded"
+        Closing="Window_Closing">
+    <Grid x:Name="CaptureRoot" ClipToBounds="True">
+        <Grid.Background>
+            <StaticResource ResourceKey="BackdropGlowBrush" />
+        </Grid.Background>
 
+        <Rectangle Fill="{StaticResource DotGridBrush}" Opacity="0.16" IsHitTestVisible="False" />
+        <Ellipse Width="720" Height="720" HorizontalAlignment="Left" VerticalAlignment="Top"
+                 Margin="-260,-320,0,0" IsHitTestVisible="False">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Color="#2E3BB7C9" Offset="0" />
+                    <GradientStop Color="#003BB7C9" Offset="1" />
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+        <Ellipse Width="600" Height="600" HorizontalAlignment="Right" VerticalAlignment="Bottom"
+                 Margin="0,0,-220,-300" IsHitTestVisible="False">
+            <Ellipse.Fill>
+                <RadialGradientBrush>
+                    <GradientStop Color="#24F4C765" Offset="0" />
+                    <GradientStop Color="#00F4C765" Offset="1" />
+                </RadialGradientBrush>
+            </Ellipse.Fill>
+        </Ellipse>
+
+        <Viewbox Stretch="Uniform" StretchDirection="Both" Margin="18">
+            <Grid Width="1240" Height="840">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="800" />
+                    <ColumnDefinition Width="32" />
+                    <ColumnDefinition Width="408" />
+                </Grid.ColumnDefinitions>
+
+                <!-- Playfield card -->
+                <Border Grid.Column="0" Background="{StaticResource LeftCardBrush}"
+                        BorderBrush="{StaticResource CardBorderBrush}" BorderThickness="1"
+                        CornerRadius="26" Padding="24">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                            <RowDefinition Height="Auto" />
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="2,0,2,10">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Width="4" Height="30" Background="{StaticResource AccentBrush}"
+                                        CornerRadius="2" />
+                                <StackPanel Margin="12,0,0,0">
+                                    <TextBlock Text="PLAYFIELD" Style="{StaticResource EyebrowText}" />
+                                    <TextBlock Text="经典竞速 · 12 × 16" FontSize="15" FontWeight="SemiBold"
+                                               Foreground="{StaticResource TextPrimaryBrush}" Margin="0,3,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                <Border Background="#0A1321" BorderBrush="#233652" BorderThickness="1"
+                                        CornerRadius="11" Padding="11,7" Margin="0,0,8,0"
+                                        Visibility="{Binding IsAiEnabled, Converter={StaticResource BoolToVisibility}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="6" Height="6" Fill="{StaticResource CyanBrush}"
+                                                 VerticalAlignment="Center" />
+                                        <TextBlock Text="AI" FontSize="10" FontWeight="Bold"
+                                                   Foreground="{StaticResource CyanBrush}" Margin="6,0,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#0A1321" BorderBrush="#233652" BorderThickness="1"
+                                        CornerRadius="11" Padding="11,7">
+                                    <StackPanel Orientation="Horizontal">
+                                        <Ellipse Width="6" Height="6" Fill="{StaticResource AccentBrush}"
+                                                 VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding StatusText}" FontSize="11" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" Margin="7,0,0,0" />
+                                    </StackPanel>
+                                </Border>
+                                <Border Background="#0A1321" BorderBrush="#233652" BorderThickness="1"
+                                        CornerRadius="11" Padding="11,7" Margin="8,0,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="LEVEL" FontSize="9" Foreground="{StaticResource TextMutedBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding LevelText}" FontFamily="Consolas" FontSize="12"
+                                                   FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
+                                                   Margin="6,0,0,0" />
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Grid.Row="1" Width="480" Height="640" HorizontalAlignment="Center"
+                              VerticalAlignment="Center">
+                            <Border CornerRadius="18" Background="#070D18" BorderBrush="#223551"
+                                    BorderThickness="1">
+                                <Border.Effect>
+                                    <DropShadowEffect BlurRadius="28" ShadowDepth="8" Direction="270"
+                                                      Color="#000000" Opacity="0.52" />
+                                </Border.Effect>
+                                <controls:BoardView Game="{Binding Game}" />
+                            </Border>
+
+                            <Border Background="#EE070C17" CornerRadius="18"
+                                    BorderBrush="#2A3E5C" BorderThickness="1"
+                                    Visibility="{Binding IsOverlayVisible, Converter={StaticResource BoolToVisibility}}">
+                                <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center"
+                                            MaxWidth="360">
+                                    <Grid Width="52" Height="52" HorizontalAlignment="Center">
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition />
+                                            <RowDefinition />
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition />
+                                            <ColumnDefinition />
+                                        </Grid.ColumnDefinitions>
+                                        <Border Grid.Row="0" Grid.Column="0" Margin="2" CornerRadius="5"
+                                                Background="{StaticResource AccentBrush}" />
+                                        <Border Grid.Row="0" Grid.Column="1" Margin="2" CornerRadius="5"
+                                                Background="{StaticResource CyanBrush}" />
+                                        <Border Grid.Row="1" Grid.Column="0" Margin="2" CornerRadius="5"
+                                                Background="#FF6479" />
+                                        <Border Grid.Row="1" Grid.Column="1" Margin="2" CornerRadius="5"
+                                                Background="#B492FF" />
+                                    </Grid>
+
+                                    <TextBlock Text="{Binding OverlayTitle}" FontSize="36" FontWeight="Bold"
+                                               Foreground="{StaticResource TextPrimaryBrush}"
+                                               HorizontalAlignment="Center" Margin="0,20,0,0" />
+                                    <TextBlock Text="{Binding OverlayMessage}" FontSize="15"
+                                               Foreground="{StaticResource AccentBrush}"
+                                               HorizontalAlignment="Center" Margin="0,8,0,0" />
+                                    <Button Content="{Binding PrimaryActionText}" Margin="0,24,0,0"
+                                            Padding="28,11" Style="{StaticResource AccentButton}"
+                                            Command="{Binding PrimaryActionCommand}" />
+                                    <TextBlock Text="{Binding OverlayHint}" FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               HorizontalAlignment="Center" Margin="0,14,0,0" />
+                                </StackPanel>
+                            </Border>
+
+                            <Border Background="#EBF4C765" CornerRadius="10" Padding="16,8"
+                                    HorizontalAlignment="Center" VerticalAlignment="Top" Margin="0,16,0,0"
+                                    Visibility="{Binding IsToastVisible, Converter={StaticResource BoolToVisibility}}">
+                                <TextBlock Text="{Binding ToastText}" Foreground="#161007"
+                                           FontSize="12" FontWeight="Bold" />
+                            </Border>
+                        </Grid>
+
+                        <Grid Grid.Row="2" Margin="2,10,2,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border Style="{StaticResource KeycapBorder}">
+                                    <TextBlock Text="SPACE" FontFamily="Consolas" FontSize="9"
+                                               Foreground="{StaticResource TextSecondaryBrush}" />
+                                </Border>
+                                <TextBlock Text="直落" FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                                           VerticalAlignment="Center" Margin="0,0,16,0" />
+                                <Border Style="{StaticResource KeycapBorder}">
+                                    <TextBlock Text="P" FontFamily="Consolas" FontSize="9"
+                                               Foreground="{StaticResource TextSecondaryBrush}" />
+                                </Border>
+                                <TextBlock Text="暂停" FontSize="11" Foreground="{StaticResource TextMutedBrush}"
+                                           VerticalAlignment="Center" />
+                            </StackPanel>
+                            <TextBlock Text="计分规则  100 × 一次消行数" HorizontalAlignment="Right"
+                                       VerticalAlignment="Center" FontSize="11"
+                                       Foreground="{StaticResource TextMutedBrush}" />
+                        </Grid>
+                    </Grid>
+                </Border>
+
+                <!-- Sidebar -->
+                <Border Grid.Column="2" Background="#0A1220" BorderBrush="{StaticResource CardBorderBrush}"
+                        BorderThickness="1" CornerRadius="26" Padding="26,24">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="Auto" />
+                            <RowDefinition Height="*" />
+                        </Grid.RowDefinitions>
+
+                        <!-- Brand -->
+                        <Grid Grid.Row="0" Margin="0,0,0,20">
+                            <StackPanel Orientation="Horizontal">
+                                <Border Width="5" Height="42" CornerRadius="2.5"
+                                        Background="{StaticResource AccentBrush}" />
+                                <StackPanel Margin="13,0,0,0" VerticalAlignment="Center">
+                                    <TextBlock Text="TETRIS" FontFamily="Segoe UI" FontWeight="Black"
+                                               FontSize="29" Foreground="{StaticResource TextPrimaryBrush}" />
+                                    <TextBlock Text="12 × 16 · 经典俄罗斯方块" FontSize="11"
+                                               Foreground="{StaticResource TextMutedBrush}" Margin="1,3,0,0" />
+                                </StackPanel>
+                            </StackPanel>
+                            <Border HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,2,0,0"
+                                    Background="#0D1A29" BorderBrush="#22344D" BorderThickness="1"
+                                    CornerRadius="9" Padding="8,5">
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="5" Height="5" Fill="{StaticResource GoodBrush}"
+                                             VerticalAlignment="Center" />
+                                    <TextBlock Text="{Binding AiBadgeText}" FontSize="9"
+                                               Foreground="{StaticResource TextSecondaryBrush}" Margin="6,0,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Score -->
+                        <Border Grid.Row="1" Background="{StaticResource ScoreCardBrush}"
+                                BorderBrush="#2B3B50" BorderThickness="1" CornerRadius="18"
+                                Padding="18,15" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="当前得分  /  SCORE" Style="{StaticResource EyebrowText}" />
+                                <TextBlock Text="{Binding ScoreHex}" FontFamily="Consolas" FontSize="31"
+                                           FontWeight="Bold" Foreground="{StaticResource AccentBrush}"
+                                           Margin="0,4,0,0" />
+                                <Grid Margin="0,9,0,0">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="历史最高  BEST" FontSize="9"
+                                                   Foreground="{StaticResource TextMutedBrush}"
+                                                   VerticalAlignment="Center" />
+                                        <TextBlock Text="{Binding HighScoreHex}" FontFamily="Consolas"
+                                                   FontSize="12" FontWeight="SemiBold"
+                                                   Foreground="{StaticResource TextSecondaryBrush}"
+                                                   Margin="8,0,0,0" />
+                                    </StackPanel>
+                                    <TextBlock Text="十六进制显示" HorizontalAlignment="Right" FontSize="9"
+                                               Foreground="{StaticResource TextMutedBrush}" />
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Level and lines -->
+                        <Grid Grid.Row="2" Margin="0,0,0,14">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="15,11">
+                                <StackPanel>
+                                    <TextBlock Text="等级  LEVEL" Style="{StaticResource EyebrowText}" />
+                                    <TextBlock Text="{Binding LevelText}" FontFamily="Consolas" FontSize="25"
+                                               FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Border>
+                            <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="15,11">
+                                <StackPanel>
+                                    <TextBlock Text="已消行  LINES" Style="{StaticResource EyebrowText}" />
+                                    <TextBlock Text="{Binding LinesText}" FontFamily="Consolas" FontSize="25"
+                                               FontWeight="Bold" Foreground="{StaticResource TextPrimaryBrush}"
+                                               Margin="0,3,0,0" />
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+
+                        <!-- Next piece -->
+                        <Border Grid.Row="3" Style="{StaticResource CardBorder}" Padding="16,12"
+                                Margin="0,0,0,14">
+                            <Grid>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="下一个  /  NEXT" Style="{StaticResource EyebrowText}" />
+                                    <TextBlock Text="7-BAG 随机序列" FontSize="10"
+                                               Foreground="{StaticResource TextMutedBrush}" Margin="0,7,0,0" />
+                                </StackPanel>
+                                <Border HorizontalAlignment="Right" Width="76" Height="76"
+                                        Background="#08111D" BorderBrush="#1B2B43" BorderThickness="1"
+                                        CornerRadius="13">
+                                    <controls:PiecePreview Piece="{Binding NextPiece}" Margin="7" />
+                                </Border>
+                            </Grid>
+                        </Border>
+
+                        <!-- Runtime actions -->
+                        <Grid Grid.Row="4" Margin="0,0,0,4">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition />
+                            </Grid.ColumnDefinitions>
+                            <Button Grid.Column="0" Content="{Binding PauseButtonText}"
+                                    Command="{Binding TogglePauseCommand}"
+                                    Style="{StaticResource ActionButton}" />
+                            <Button Grid.Column="2" Content="{Binding AiButtonText}"
+                                    Command="{Binding ToggleAiCommand}"
+                                    Style="{StaticResource ActionButton}" />
+                        </Grid>
+
+                        <!-- Controls -->
+                        <Border Grid.Row="5" Style="{StaticResource CardBorder}" Padding="16,13"
+                                Margin="0,10,0,0">
+                            <StackPanel>
+                                <Grid>
+                                    <TextBlock Text="操作说明  /  CONTROLS" Style="{StaticResource EyebrowText}"
+                                               VerticalAlignment="Center" />
+                                    <Button Content="重新开始" Command="{Binding RestartCommand}"
+                                            HorizontalAlignment="Right" Style="{StaticResource LinkButton}"
+                                            ToolTip="立即开始一局新游戏" />
+                                </Grid>
+
+                                <Grid Margin="0,11,0,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition />
+                                        <ColumnDefinition />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="29" />
+                                        <RowDefinition Height="29" />
+                                        <RowDefinition Height="29" />
+                                        <RowDefinition Height="29" />
+                                    </Grid.RowDefinitions>
+
+                                    <StackPanel Grid.Row="0" Grid.Column="0" Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeycapBorder}">
+                                            <TextBlock Text="← →" FontFamily="Consolas" FontSize="10"
+                                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                                        </Border>
+                                        <TextBlock Text="左右移动" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="0" Grid.Column="1" Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeycapBorder}">
+                                            <TextBlock Text="↓" FontFamily="Consolas" FontSize="10"
+                                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                                        </Border>
+                                        <TextBlock Text="软降" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="0" Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeycapBorder}">
+                                            <TextBlock Text="↑ / X" FontFamily="Consolas" FontSize="10"
+                                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                                        </Border>
+                                        <TextBlock Text="顺时针" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="1" Grid.Column="1" Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeycapBorder}">
+                                            <TextBlock Text="Z" FontFamily="Consolas" FontSize="10"
+                                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                                        </Border>
+                                        <TextBlock Text="逆时针" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="2" Grid.Column="0" Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeycapBorder}">
+                                            <TextBlock Text="SPACE" FontFamily="Consolas" FontSize="9"
+                                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                                        </Border>
+                                        <TextBlock Text="直落" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="2" Grid.Column="1" Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeycapBorder}">
+                                            <TextBlock Text="P / ESC" FontFamily="Consolas" FontSize="9"
+                                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                                        </Border>
+                                        <TextBlock Text="暂停" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="3" Grid.Column="0" Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeycapBorder}">
+                                            <TextBlock Text="F2" FontFamily="Consolas" FontSize="10"
+                                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                                        </Border>
+                                        <TextBlock Text="AI 演示" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Row="3" Grid.Column="1" Orientation="Horizontal"
+                                                VerticalAlignment="Center">
+                                        <Border Style="{StaticResource KeycapBorder}">
+                                            <TextBlock Text="ENTER" FontFamily="Consolas" FontSize="9"
+                                                       Foreground="{StaticResource TextSecondaryBrush}" />
+                                        </Border>
+                                        <TextBlock Text="开始" FontSize="11"
+                                                   Foreground="{StaticResource TextSecondaryBrush}" />
+                                    </StackPanel>
+                                </Grid>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Diagnostics and storage -->
+                        <Grid Grid.Row="6" VerticalAlignment="Bottom" Margin="0,14,0,0">
+                            <StackPanel>
+                                <Border Background="#241723" BorderBrush="#4B2A3A" BorderThickness="1"
+                                        CornerRadius="10" Padding="10,8"
+                                        Visibility="{Binding HasNotice, Converter={StaticResource BoolToVisibility}}">
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="!" FontWeight="Bold" FontSize="12"
+                                                   Foreground="{StaticResource DangerBrush}" Margin="0,0,7,0" />
+                                        <TextBlock Text="{Binding NoticeText}" FontSize="10" TextWrapping="Wrap"
+                                                   Foreground="#FFB5C1" MaxWidth="300" />
+                                    </StackPanel>
+                                </Border>
+                                <TextBlock Text="{Binding StorageHint}" ToolTip="{Binding StoragePath}"
+                                           FontSize="9" Foreground="{StaticResource TextMutedBrush}"
+                                           Margin="1,8,0,0" TextTrimming="CharacterEllipsis" />
+                                <TextBlock Text=".NET 10 · 12 × 16 · 防崩溃构建" FontSize="9"
+                                           Foreground="#33445E" Margin="1,4,0,0" />
+                            </StackPanel>
+                        </Grid>
+                    </Grid>
+                </Border>
+            </Grid>
+        </Viewbox>
     </Grid>
 </Window>
