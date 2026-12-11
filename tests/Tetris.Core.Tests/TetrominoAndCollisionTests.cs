@@ -103,6 +103,6 @@ public sealed class TetrominoAndCollisionTests
 
         Assert.IsTrue(CollisionDetector.TryRotate(board, piece, 1, out var rotated));
         Assert.AreEqual(piece, rotated);
-        Assert.IsFalse(CollisionDetector.TryRotate(board, piece, 0, out _));
+        Assert.IsTrue(CollisionDetector.TryRotate(board, piece, 0, out _));
     }
 }

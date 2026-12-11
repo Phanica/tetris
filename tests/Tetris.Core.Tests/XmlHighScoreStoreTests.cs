@@ -141,6 +141,30 @@ public sealed class XmlHighScoreStoreTests
     }
 
     [TestMethod]
+    public void Save_WhenExistingFileIsReadOnly_ReportsFailureAndPreservesIt()
+    {
+        using var directory = new TemporaryDirectory();
+        var store = new XmlHighScoreStore(directory.FilePath);
+        Assert.IsTrue(store.Save(new HighScoreEntry(100, 1, 1, Timestamp)).Succeeded);
+
+        var original = File.ReadAllBytes(directory.FilePath);
+        File.SetAttributes(directory.FilePath, FileAttributes.ReadOnly);
+        HighScoreSaveResult result;
+        try
+        {
+            result = store.Save(new HighScoreEntry(900, 9, 1, Timestamp));
+        }
+        finally
+        {
+            File.SetAttributes(directory.FilePath, FileAttributes.Normal);
+        }
+
+        Assert.IsFalse(result.Succeeded);
+        CollectionAssert.AreEqual(original, File.ReadAllBytes(directory.FilePath));
+        Assert.AreEqual(100, store.Load().Entry!.Score);
+    }
+
+    [TestMethod]
     public void UnwritablePath_ReturnsFailureWithoutCrash()
     {
         using var directory = new TemporaryDirectory();
