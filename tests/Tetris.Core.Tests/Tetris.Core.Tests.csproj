@@ -8,11 +8,15 @@
   <ItemGroup>
     <PackageReference Include="MSTest.TestAdapter" Version="3.1.1" />
     <PackageReference Include="MSTest.TestFramework" Version="3.1.1" />
-    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.10.0-preview-24080-01" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.14.1" />
     <PackageReference Include="coverlet.collector" Version="6.0.0" />
   </ItemGroup>
   <ItemGroup>
     <Using Include="Microsoft.VisualStudio.TestTools.UnitTesting" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Avoid querying the parent process handle; required in hardened CI/sandbox tokens. -->
+    <RuntimeHostConfigurationOption Include="MSTest.EnableParentProcessQuery" Value="false" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\Tetris.Core\Tetris.Core.csproj" />
