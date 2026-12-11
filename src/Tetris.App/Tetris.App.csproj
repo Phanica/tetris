@@ -6,8 +6,12 @@
     <RootNamespace>Tetris.App</RootNamespace>
     <AssemblyName>Tetris</AssemblyName>
     <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>Assets\app.ico</ApplicationIcon>
     <StartupObject>Tetris.App.App</StartupObject>
   </PropertyGroup>
+  <ItemGroup>
+    <Resource Include="Assets\app.ico" />
+  </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Tetris.Core\Tetris.Core.csproj" />
   </ItemGroup>

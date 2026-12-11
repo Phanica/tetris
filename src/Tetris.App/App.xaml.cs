@@ -44,6 +44,7 @@ public partial class App : Application
 
             if (options.CaptureDirectory is not null)
             {
+                window.AutoFitWindow = false;
                 window.Width = 1360;
                 window.Height = 940;
                 window.ShowInTaskbar = false;

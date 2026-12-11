@@ -17,6 +17,7 @@ public partial class MainWindow : Window
     private readonly DispatcherTimer _gameTimer;
     private long _lastTimestamp;
     private bool _closed;
+    private bool _appliedInitialFit;
 
     public MainWindow(MainViewModel viewModel)
     {
@@ -34,12 +35,44 @@ public partial class MainWindow : Window
 
     public MainViewModel ViewModel => _viewModel;
 
+    /// <summary>Disabled by the screenshot harness so the capture surface has a known size.</summary>
+    public bool AutoFitWindow { get; set; } = true;
+
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
+        FitWindowToWorkAreaOnce();
         _lastTimestamp = Stopwatch.GetTimestamp();
         _gameTimer.Start();
         Focus();
         Keyboard.Focus(this);
+    }
+
+    private void FitWindowToWorkAreaOnce()
+    {
+        if (_appliedInitialFit || !AutoFitWindow)
+        {
+            return;
+        }
+
+        _appliedInitialFit = true;
+        try
+        {
+            var workArea = SystemParameters.WorkArea;
+            if (workArea.Width <= 0 || workArea.Height <= 0)
+            {
+                return;
+            }
+
+            var margin = 24;
+            Width = Math.Min(Width, Math.Max(MinWidth, workArea.Width - margin));
+            Height = Math.Min(Height, Math.Max(MinHeight, workArea.Height - margin));
+            Left = workArea.Left + ((workArea.Width - Width) / 2);
+            Top = workArea.Top + ((workArea.Height - Height) / 2);
+        }
+        catch (Exception ex)
+        {
+            AppLog.SafeWrite("Window fit failed", ex);
+        }
     }
 
     private void GameTimer_Tick(object? sender, EventArgs e)
