@@ -4,7 +4,7 @@
 
 ![运行中的 AI 演示](docs/images/02-ai-gameplay.png)
 
-> 研究报告：[`docs/RESEARCH_REPORT.md`](docs/RESEARCH_REPORT.md)（开发过程、架构复盘、量化数据与开发日志）
+> 研究报告：[Markdown 完整版](docs/RESEARCH_REPORT.md) · [PDF（16 页，含架构图与运行截图）](docs/TETRIS-Research-Report.pdf) · [DOCX](docs/TETRIS-Research-Report.docx)
 
 ## 1. 功能清单
 
