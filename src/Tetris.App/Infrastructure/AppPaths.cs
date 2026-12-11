@@ -31,7 +31,7 @@ internal static class AppPaths
             local = Path.GetTempPath();
         }
 
-        return Path.Combine(local, "TetrisDSH");
+        return Path.Combine(local, "Tetris");
     }
 }
 

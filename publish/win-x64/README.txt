@@ -14,7 +14,7 @@ TETRIS · 12 × 16 — .NET 10 WPF 发布产物
 
 可选启动参数
 ------------
-    --data-dir <目录>   指定高分/日志目录（默认 %LOCALAPPDATA%\TetrisDSH）
+    --data-dir <目录>   指定高分/日志目录（默认 %LOCALAPPDATA%\Tetris）
     --seed <整数>       固定方块随机种子
     --ai-demo           启动后直接进入 AI 观战
     --smoke-test        自动运行约 1 秒后退出（验证用）
@@ -22,7 +22,7 @@ TETRIS · 12 × 16 — .NET 10 WPF 发布产物
 
 默认高分文件
 ------------
-    %LOCALAPPDATA%\TetrisDSH\highscore.xml
+    %LOCALAPPDATA%\Tetris\highscore.xml
 
 本目录由 `dotnet publish -c Release -o publish\win-x64` 生成。
 详细说明见仓库根目录 README.md 与 docs/RESEARCH_REPORT.md。

@@ -446,7 +446,7 @@ WPF 截图不是用画图工具拼的，而是在 App 内用 `RenderTargetBitmap
 - **UI 冒烟**：`--smoke-test` 启动真实 WPF，运行 AI 后自动关闭，检查日志和 XML；
 - **可重复截图**：`--capture` 直接渲染真实可视树，便于检查不同版本的视觉回归；
 - **故障注入**：手动写半截 XML；单元测试使用 FileShare.None 锁、只读属性、父路径为文件、超大文档与 DTD；
-- **日志**：`%LOCALAPPDATA%\TetrisDSH\logs\app.log`，只用于诊断，日志失败不影响游戏。
+- **日志**：`%LOCALAPPDATA%\Tetris\logs\app.log`，只用于诊断，日志失败不影响游戏。
 
 ### 7.3 设计取舍与未来改进
 

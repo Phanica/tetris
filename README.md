@@ -17,7 +17,7 @@
   - 暂停、恢复、游戏结束、重新开局、下一块预览；
   - 当前得分、历史最高分、等级、已消行数实时显示。
 - **XML 高分持久化**：
-  - 默认位置：`%LOCALAPPDATA%\TetrisDSH\highscore.xml`；
+  - 默认位置：`%LOCALAPPDATA%\Tetris\highscore.xml`；
   - 启动时自动读取；缺失时静默使用 0 分；
   - 损坏时自动隔离坏档并尝试 `.bak` 备份；
   - 保存时使用同目录临时文件 + 原子替换 + 上次已知良好备份。
@@ -118,10 +118,10 @@ dotnet publish src\Tetris.App\Tetris.App.csproj `
 默认目录由用户可写的 `LocalApplicationData` 决定，避免从 `Program Files` 运行时因程序目录只读而失败：
 
 ```text
-%LOCALAPPDATA%\TetrisDSH\highscore.xml
-%LOCALAPPDATA%\TetrisDSH\highscore.xml.bak       # 上一次已知良好的备份
-%LOCALAPPDATA%\TetrisDSH\highscore.corrupt-*.xml # 自动隔离的坏档
-%LOCALAPPDATA%\TetrisDSH\logs\app.log            # 尽力而为的诊断日志
+%LOCALAPPDATA%\Tetris\highscore.xml
+%LOCALAPPDATA%\Tetris\highscore.xml.bak       # 上一次已知良好的备份
+%LOCALAPPDATA%\Tetris\highscore.corrupt-*.xml # 自动隔离的坏档
+%LOCALAPPDATA%\Tetris\logs\app.log            # 尽力而为的诊断日志
 ```
 
 XML 示例（`Score` 使用十进制存储，界面转换为十六进制）：

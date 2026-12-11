@@ -28,7 +28,7 @@ public partial class App : Application
             {
                 dataDirectory = Path.Combine(
                     Path.GetTempPath(),
-                    "TetrisDSH.Capture",
+                    "Tetris.Capture",
                     Guid.NewGuid().ToString("N"));
             }
 
