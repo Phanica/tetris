@@ -1,0 +1,175 @@
+<?xml version="1.0"?>
+<doc>
+    <assembly>
+        <name>Tetris.Core</name>
+    </assembly>
+    <members>
+        <member name="T:Tetris.Core.Ai.AiController">
+            <summary>
+            Drives a <see cref="T:Tetris.Core.Game.GameEngine"/> with plans from <see cref="T:Tetris.Core.Ai.AiPlanner"/>.
+            Actions are paced slightly so a spectator can see rotations and horizontal
+            corrections, but a whole placement normally completes in a few frames.
+            </summary>
+        </member>
+        <member name="T:Tetris.Core.Ai.AiWeights">
+            <summary>
+            Weights for the classic Dellacherie-style board heuristic. Negative values
+            penalize undesirable structures; clearing rows is rewarded positively.
+            </summary>
+        </member>
+        <member name="T:Tetris.Core.Ai.AiPlanner">
+            <summary>
+            Traditional one-piece AI: enumerate reachable rotations and horizontal
+            placements, drop each, score the resulting board with a static heuristic and
+            return the best action sequence.
+            </summary>
+        </member>
+        <member name="T:Tetris.Core.Game.ActivePiece">
+            <summary>
+            A falling tetromino. The instance is value-like: moving or rotating returns
+            a new piece and never mutates the original state.
+            </summary>
+        </member>
+        <member name="M:Tetris.Core.Game.ActivePiece.#ctor(Tetris.Core.Game.TetrominoType,System.Int32,System.Int32,System.Int32)">
+            <summary>
+            A falling tetromino. The instance is value-like: moving or rotating returns
+            a new piece and never mutates the original state.
+            </summary>
+        </member>
+        <member name="T:Tetris.Core.Game.LineClearResult">
+            <summary>Rows removed by one lock operation, sorted from top to bottom.</summary>
+        </member>
+        <member name="M:Tetris.Core.Game.LineClearResult.#ctor(System.Collections.Generic.IReadOnlyList{System.Int32})">
+            <summary>Rows removed by one lock operation, sorted from top to bottom.</summary>
+        </member>
+        <member name="T:Tetris.Core.Game.Board">
+            <summary>
+            The visible 12x16 playfield. Indexers use screen coordinates: row 0 is the
+            top row and column 0 is the leftmost column.
+            </summary>
+        </member>
+        <member name="M:Tetris.Core.Game.Board.SetCell(System.Int32,System.Int32,System.Nullable{Tetris.Core.Game.TetrominoType})">
+            <summary>Sets a cell. Primarily used by the engine and deterministic test scenarios.</summary>
+        </member>
+        <member name="M:Tetris.Core.Game.Board.ClearFullRows">
+            <summary>
+            Removes every full row and shifts all remaining rows down, preserving
+            order. Returns the zero-based original row indices that were removed.
+            </summary>
+        </member>
+        <member name="T:Tetris.Core.Game.CollisionDetector">
+            <summary>Pure collision, movement and rotation rules.</summary>
+        </member>
+        <member name="M:Tetris.Core.Game.CollisionDetector.TryRotate(Tetris.Core.Game.Board,Tetris.Core.Game.ActivePiece,System.Int32,Tetris.Core.Game.ActivePiece@)">
+            <summary>
+            Rotates a piece and tries a deterministic list of wall kicks. For an O
+            piece rotation is a no-op and always succeeds.
+            </summary>
+        </member>
+        <member name="M:Tetris.Core.Game.CollisionDetector.StampAndClear(Tetris.Core.Game.Board,Tetris.Core.Game.ActivePiece)">
+            <summary>Locks a piece's cells into a board clone and clears full rows.</summary>
+        </member>
+        <member name="T:Tetris.Core.Game.GameConfig">
+            <summary>
+            Immutable configuration values used by a game. The assignment's defaults are
+            12 columns, 16 rows and the 100-points-per-line scoring rule.
+            </summary>
+        </member>
+        <member name="P:Tetris.Core.Game.GameConfig.GravityMultiplier">
+            <summary>Gravity is multiplied by this value for every new level.</summary>
+        </member>
+        <member name="P:Tetris.Core.Game.GameConfig.MaxFrameDelta">
+            <summary>Largest wall-clock delta accepted by one Advance call.</summary>
+        </member>
+        <member name="T:Tetris.Core.Game.GameEngine">
+            <summary>
+            Platform-independent Tetris simulation. The engine accepts time deltas and
+            input commands; it never starts threads, reads the clock, or touches a UI.
+            </summary>
+        </member>
+        <member name="M:Tetris.Core.Game.GameEngine.#ctor(Tetris.Core.Game.GameConfig,Tetris.Core.Game.GameState,System.Nullable{System.Int32})">
+            <summary>
+            Creates an engine around an independently built state. This is useful for
+            tests, replays and tooling; the state is deep-copied before use.
+            </summary>
+        </member>
+        <member name="M:Tetris.Core.Game.GameEngine.Snapshot">
+            <summary>Returns a deep copy so callers (renderers, AI) can never mutate the live state.</summary>
+        </member>
+        <member name="M:Tetris.Core.Game.GameEngine.StartNew(System.Nullable{System.Int32})">
+            <summary>Starts a fresh game. Passing a seed makes the piece sequence reproducible.</summary>
+        </member>
+        <member name="M:Tetris.Core.Game.GameEngine.SoftDrop">
+            <summary>
+            Advances one row. If gravity is blocked, the piece locks immediately
+            (the simplified lock-delay policy is documented in the README).
+            </summary>
+        </member>
+        <member name="M:Tetris.Core.Game.GameEngine.Advance(System.TimeSpan)">
+            <summary>
+            Advances the simulation with a monotonic time delta. Oversized deltas are
+            capped, and the catch-up loop is bounded to protect against a stalled UI
+            thread causing a burst of dozens of lock operations.
+            </summary>
+        </member>
+        <member name="T:Tetris.Core.Game.GameState">
+            <summary>
+            A complete, UI-independent game state. It can be constructed from scratch,
+            captured as an immutable-by-convention snapshot and deep-cloned. All mutable
+            transitions are performed by <see cref="T:Tetris.Core.Game.GameEngine"/>.
+            </summary>
+        </member>
+        <member name="P:Tetris.Core.Game.GameState.ActivePieceSerial">
+            <summary>Increments whenever a new piece spawns; useful to detect substitutions.</summary>
+        </member>
+        <member name="M:Tetris.Core.Game.GameState.Clone">
+            <summary>Deep copy, including the board contents and value-type piece.</summary>
+        </member>
+        <member name="T:Tetris.Core.Game.GameAction">
+            <summary>All keyboard actions understood by the engine.</summary>
+        </member>
+        <member name="T:Tetris.Core.Game.ScoringRules">
+            <summary>Scoring is deliberately simple and fixed by the assignment: 100 per cleared line.</summary>
+        </member>
+        <member name="T:Tetris.Core.Game.SevenBagGenerator">
+            <summary>
+            A deterministic seven-bag source: every permutation of the seven pieces is
+            emitted once before a new shuffle starts. A seed makes a game reproducible.
+            </summary>
+        </member>
+        <member name="T:Tetris.Core.Game.GridPoint">
+            <summary>A cell offset inside a tetromino's local coordinate system.</summary>
+        </member>
+        <member name="M:Tetris.Core.Game.GridPoint.#ctor(System.Int32,System.Int32)">
+            <summary>A cell offset inside a tetromino's local coordinate system.</summary>
+        </member>
+        <member name="T:Tetris.Core.Game.TetrominoType">
+            <summary>The seven standard tetromino identities.</summary>
+        </member>
+        <member name="T:Tetris.Core.Game.TetrominoCatalog">
+            <summary>Shape geometry for all tetrominoes and their four orientations.</summary>
+        </member>
+        <member name="T:Tetris.Core.Persistence.HighScoreService">
+            <summary>
+            Coordinates in-memory best-score tracking with the durable store. A failed
+            disk write never loses the current session's best score and never throws.
+            </summary>
+        </member>
+        <member name="T:Tetris.Core.Persistence.HighScoreEntry">
+            <summary>An immutable high-score record.</summary>
+        </member>
+        <member name="M:Tetris.Core.Persistence.HighScoreEntry.#ctor(System.Int64,System.Int32,System.Int32,System.DateTimeOffset)">
+            <summary>An immutable high-score record.</summary>
+        </member>
+        <member name="T:Tetris.Core.Persistence.XmlHighScoreStore">
+            <summary>
+            XML-backed high-score storage with defensive behavior for the failure modes
+            that commonly break desktop apps: missing, malformed, locked or unwritable
+            files. No method throws to the caller.
+            </summary>
+        </member>
+        <member name="T:Tetris.Core.Persistence.HighScoreXmlModel">
+            <summary>Serializable storage model. Kept separate from the domain record for schema stability.</summary>
+        </member>
+    </members>
+</doc>
